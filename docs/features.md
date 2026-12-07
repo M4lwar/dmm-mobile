@@ -38,7 +38,7 @@ Credentials are kept only in the platform secure store. Disconnecting a
 provider deletes its secure-store item and invalidates outstanding requests
 before clearing that provider's library rows.
 
-The demo key `dmmdemo` works as any provider's API key and opens a sample library
+**Try the demo library** on the sign-in screen (or the demo key `dmmdemo` as any provider's API key) and opens a sample library
 of open movies without a debrid account.
 
 ## Self-hosted DMM
@@ -440,6 +440,10 @@ posted its notification with the app in the background, and the alarms came back
 `BOOT_COMPLETED` broadcast and from the next app start. The Fire TV Cube started and has no alerts setting.
 
 ## Search
+
+Android only: iPhone, iPad and Apple TV have no Search tab and no link to DMM's title pages at all (no
+**Open on DMM** on a title's page or in the Calendar), after App Review's second 5.6 rejection (2026-12-07;
+`src/dmmPages.ts`). There a title the library lacks only shows what it is.
 
 DMM web's quick search on its own tab: the six best movie and show matches,
 then up to three anime. A row opens that title's page on DMM in the phone's

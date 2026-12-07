@@ -33,7 +33,7 @@ debrid service straight from your device.
   `https://github.com/debridmediamanager/dmm-mobile` as a new app.
 - **App Store** (iPhone, iPad, Apple TV) and **Amazon Appstore** (Fire TV): in review, coming soon.
 
-No debrid account yet? Enter `dmmdemo` as any service's API key to look around a sample
+No debrid account yet? Tap **Try the demo library** on the sign-in screen to look around a sample
 library of open movies.
 
 ## Features

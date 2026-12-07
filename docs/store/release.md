@@ -210,6 +210,13 @@ build 4 had the "Get fixes automatically" switch: build 4 was uploaded 2026-11-1
 15:17 CET from 5cef3db (`checkAutomatically: ON_LOAD`, no switch), and the switch
 (272a0c0) landed at 19:54. The correction went into the review notes instead.
 
+Build 5 was rejected again on 2026-12-07 with the same 5.6 text. What differed between review and use: a real
+account's Search, "Open on DMM" and Calendar links opened DMM's title pages signed in (the handoff), where releases
+are added, while the demo key was kept out of the handoff, so review only saw a signed-out page, and the notes said
+the app lists no releases. Build 6 (6044ceb) removes every link to DMM's title pages on iPhone, iPad and Apple TV
+(`src/dmmPages.ts`) and puts the demo library behind a visible "Try the demo library" button; the notes in
+`review.md` say so first. Expo-updates was not the cause (Ben, 2026-12-07).
+
 ### If review cites guideline 5.2.3
 
 Apple rejects apps that "facilitate illegal file sharing". The notes in
