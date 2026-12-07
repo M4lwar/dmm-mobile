@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { DMM_PAGE_LINK } from '../dmmPages';
+import { DMM_PAGE_LINK, showsBrowse } from '../dmmPages';
 import { Alert, FlatList, Platform, RefreshControl, ScrollView, Text, TVFocusGuideView, View, type ScrollViewInstance } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -293,8 +293,8 @@ export function HomeScreen() {
 						{titles.progress || (continueCards.length || nextCards.length ? 'Press and hold a poster for more' : 'What you play shows up here to continue, and the next episode of each show')}
 					</Text>
 				</View>
-				<IconButton icon="movie-open-outline" label="Movies" color={theme.accent} onPress={() => navigation.navigate('Browse', { kind: 'movies' })} />
-				<IconButton icon="television-classic" label="Shows" color={theme.accent} onPress={() => navigation.navigate('Browse', { kind: 'shows' })} />
+				{showsBrowse(DMM_PAGE_LINK) ? <IconButton icon="movie-open-outline" label="Movies" color={theme.accent} onPress={() => navigation.navigate('Browse', { kind: 'movies' })} /> : null}
+				{showsBrowse(DMM_PAGE_LINK) ? <IconButton icon="television-classic" label="Shows" color={theme.accent} onPress={() => navigation.navigate('Browse', { kind: 'shows' })} /> : null}
 				<IconButton icon="calendar-month" label="Calendar" color={theme.accent} onPress={() => navigation.navigate('Calendar')} />
 				{/* Trakt's and Simkl's lists, while either is connected. */}
 				{trackerLists.length ? <IconButton icon="format-list-bulleted" label="Lists" color={theme.accent} onPress={() => navigation.navigate('Lists')} /> : null}

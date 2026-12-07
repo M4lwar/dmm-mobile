@@ -442,7 +442,7 @@ posted its notification with the app in the background, and the alarms came back
 ## Search
 
 Android only: iPhone, iPad and Apple TV have no Search tab and no link to DMM's title pages at all (no
-**Open on DMM** on a title's page or in the Calendar), after App Review's second 5.6 rejection (2026-12-07;
+**Open on DMM** on a title's page or in the Calendar, and no Movies and Shows pages on Home), after App Review's second 5.6 rejection (2026-12-07;
 `src/dmmPages.ts`). There a title the library lacks only shows what it is.
 
 DMM web's quick search on its own tab: the six best movie and show matches,

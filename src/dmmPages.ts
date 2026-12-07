@@ -20,5 +20,12 @@ export function dmmPageLink(os: string, tv: boolean): DmmPageLink {
 /** This device's way to DMM's title pages. */
 export const DMM_PAGE_LINK: DmmPageLink = dmmPageLink(Platform.OS, Boolean(Platform.isTV));
 
+/**
+ * Home's Movies and Shows pages (DMM web's Trakt browse grids): the films and shows out now, most of which the library
+ * lacks, so each leads on to DMM. Where nothing links there they are only a catalogue of new releases with no way to
+ * use it, which App Review would rightly take for one: not on Apple's platforms.
+ */
+export const showsBrowse = (link: DmmPageLink): boolean => link !== 'none';
+
 /** The Search tab: its rows open DMM pages in the browser, so only where the browser link is. */
 export const showsSearchTab = (link: DmmPageLink): boolean => link === 'browser';
