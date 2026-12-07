@@ -5,6 +5,7 @@ import { useApp } from '../AppContext';
 import { byDay, calendar, dayLabel, dayStart, heldCopies, timeLabel, type CalendarEpisode } from '../calendar';
 import type { RootStackParamList } from '../navigation';
 import { dmmPageUrl } from '../search';
+import { DMM_PAGE_LINK } from '../dmmPages';
 import { useAppTheme } from '../theme';
 import { episodeCode, pickCopy, type EpisodeCopy, type ShowEpisodes } from '../titles';
 import { DMM_ORIGIN } from '../tvLink';
@@ -23,7 +24,7 @@ type RowState = { held: EpisodeCopy } | { aired: true } | { upcoming: true };
 /**
  * Your shows' episodes by day: what airs today and in the next 30 days, or what aired in the last 7. An episode the
  * library holds plays; one that aired and is not held opens its season on DMM (a QR code on a TV); one still to come
- * opens the show.
+ * opens the show, as an aired one does where the app does not link to DMM (Apple's platforms, dmmPages.ts).
  */
 export function CalendarScreen({ navigation }: NativeStackScreenProps<RootStackParamList, 'Calendar'>) {
 	const theme = useAppTheme();
@@ -78,11 +79,11 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<RootStackP
 	const onDmm = async (ep: CalendarEpisode) => {
 		const path = `/show/${ep.imdbId}/${ep.season}`;
 		// A TV has no browser: the plain page as a QR code, never with a sign-in code a phone would take the TV's logins from.
-		if (Platform.isTV) return setQr({ title: `${ep.show} season ${ep.season}`, url: `${DMM_ORIGIN}${path}` });
+		if (DMM_PAGE_LINK === 'qr') return setQr({ title: `${ep.show} season ${ep.season}`, url: `${DMM_ORIGIN}${path}` });
 		await Linking.openURL(await dmmPageUrl(path, await browserState()));
 	};
 	const press = (ep: CalendarEpisode, state: RowState, key: string) => {
-		if ('upcoming' in state) return navigation.navigate('Title', { imdbId: ep.imdbId, kind: 'tv', title: ep.show });
+		if ('upcoming' in state || ('aired' in state && DMM_PAGE_LINK === 'none')) return navigation.navigate('Title', { imdbId: ep.imdbId, kind: 'tv', title: ep.show });
 		if (opening) return;
 		setOpening(key);
 		const action = 'held' in state ? openCopy(state.held.item, (files) => files.find((file) => file.id === state.held.file.id)) : onDmm(ep);
@@ -119,8 +120,8 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<RootStackP
 					const seen = watched.watchedAt({ imdbId: ep.imdbId, season: ep.season, episode: ep.episode }) !== undefined;
 					const code = episodeCode(ep.season, ep.episode);
 					const time = timeLabel(ep);
-					const what = 'held' in state ? (seen ? 'Watched' : 'In your library') : 'aired' in state ? (Platform.isTV ? 'Not in your library · QR code for DMM' : 'Not in your library · Open on DMM') : '';
-					const icon = 'held' in state ? 'play-circle' : 'aired' in state ? (Platform.isTV ? 'qrcode' : 'open-in-new') : 'chevron-right';
+					const what = 'held' in state ? (seen ? 'Watched' : 'In your library') : 'aired' in state ? (DMM_PAGE_LINK === 'none' ? 'Not in your library' : DMM_PAGE_LINK === 'qr' ? 'Not in your library · QR code for DMM' : 'Not in your library · Open on DMM') : '';
+					const icon = 'held' in state ? 'play-circle' : 'aired' in state && DMM_PAGE_LINK !== 'none' ? (DMM_PAGE_LINK === 'qr' ? 'qrcode' : 'open-in-new') : 'chevron-right';
 					return (
 						<Pressable
 							accessibilityRole="button"

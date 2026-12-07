@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import type { StoredCredential } from '../auth';
 import { useApp } from '../AppContext';
+import { DEMO_KEY } from '../demo';
 import { PROVIDERS, PROVIDER_META, type ProviderId } from '../model';
 import { saveDmmOrigin } from '../settings';
 import { useAppTheme } from '../theme';
@@ -13,7 +14,7 @@ export function AccountsScreen() {
 	const { wide } = useLayout();
 	const { ready, startupError, snapshot, connect, disconnect, retryStartup, linkState } = useApp();
 	const signedIn = PROVIDERS.some((provider) => snapshot.connected[provider]);
-	// A TV can also take a key typed with the remote: an API key, or the demo key reviewers use.
+	// A TV can also take a key typed with the remote.
 	const [keyEntry, setKeyEntry] = useState(false);
 	// A new server restarts the TV's pairing there.
 	const [origin, setOrigin] = useState(DMM_ORIGIN);
@@ -26,6 +27,13 @@ export function AccountsScreen() {
 					{!ready ? <Text style={[styles.detailMeta, { color: theme.muted }]}>Reading secure accounts…</Text> : null}
 					{startupError ? <ErrorBanner message={`Secure account storage: ${startupError}`} actionLabel="Retry secure account load" onAction={() => void retryStartup()} busy={!ready} /> : null}
 					{snapshot.failures.length > 0 ? <ErrorBanner message={snapshot.failures.map((failure) => `${PROVIDER_META[failure.provider].label}: ${failure.message}`).join('\n')} /> : null}
+					{/* The demo library is for anyone without a debrid account, App Review included: a button every user sees, not a key to know. */}
+					{ready && !signedIn ? (
+						<Pressable accessibilityRole="button" accessibilityLabel="Try the demo library" onPress={() => void connect('tb', DEMO_KEY).catch((caught) => Alert.alert('Could not open the demo', caught instanceof Error ? caught.message : String(caught)))} style={[styles.outlineButton, { borderColor: theme.accent, alignSelf: 'flex-start', marginTop: 8 }]}>
+							<Text style={[styles.outlineButtonText, { color: theme.accent }]}>Try the demo library</Text>
+						</Pressable>
+					) : null}
+					{ready && !signedIn ? <Text style={[styles.detailMeta, { color: theme.muted }]}>No debrid account? Look around a sample library of Blender's open movies, which really play.</Text> : null}
 					{Platform.isTV ? <TvLinkPanel key={origin} onLinked={linkState} signedIn={signedIn} /> : null}
 					{Platform.isTV ? (
 						<Pressable accessibilityRole="button" accessibilityState={{ expanded: keyEntry }} onPress={() => setKeyEntry((open) => !open)} style={[styles.outlineButton, { borderColor: theme.accent, alignSelf: 'flex-start', marginTop: 8 }]}>

@@ -3,6 +3,7 @@ import { ActivityIndicator, Alert, Image, Linking, Modal, Platform, Pressable as
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useApp } from '../AppContext';
 import { dmmPageUrl } from '../search';
+import { DMM_PAGE_LINK } from '../dmmPages';
 import { simklPage } from '../simkl';
 import { DMM_ORIGIN } from '../tvLink';
 import { formatBytes } from '../core';
@@ -179,7 +180,7 @@ export function TitleScreen({ route, navigation }: Props) {
 							{held && kind === 'movie' && !Platform.isTV ? <View style={{ marginTop: 8, alignSelf: 'flex-start' }}>{filmButton}</View> : null}
 						</View>
 						{/* A TV's remote cannot scroll a page with nothing to focus: the code sits beside the poster, in view. */}
-						{!held && Platform.isTV ? <OnDmm imdbId={imdbId} kind={kind} /> : null}
+						{!held && DMM_PAGE_LINK === 'qr' ? <OnDmm imdbId={imdbId} kind={kind} /> : null}
 					</View>
 					{info?.description ? <Text style={{ color: theme.text, fontSize: 14.5, lineHeight: 21, marginTop: 14 }}>{info.description}</Text> : null}
 					{/* Simkl's API rules: where its watch history shows, link to the title on Simkl (a TV has no browser). */}
@@ -190,7 +191,7 @@ export function TitleScreen({ route, navigation }: Props) {
 					) : null}
 
 					{!held ? (
-						Platform.isTV ? null : <OnDmm imdbId={imdbId} kind={kind} />
+						DMM_PAGE_LINK === 'browser' ? <OnDmm imdbId={imdbId} kind={kind} /> : null
 					) : kind === 'movie' ? (
 						<View style={styles.detailSection}>
 							{/* On a TV the watched mark sits above the Open buttons, as a show's does above its episodes: the remote moves

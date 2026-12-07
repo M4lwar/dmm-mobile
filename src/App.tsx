@@ -16,6 +16,7 @@ import { PLAYER_SCREEN } from './player';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { ListScreen, ListsScreen } from './screens/ListsScreen';
 import { SearchScreen } from './screens/SearchScreen';
+import { DMM_PAGE_LINK, showsSearchTab } from './dmmPages';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { useAppTheme } from './theme';
 import { useEffect } from 'react';
@@ -100,8 +101,8 @@ function MainTabs({ navigation }: NativeStackScreenProps<RootStackParamList, 'Ma
 		>
 			<Tabs.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'Home' }} />
 			<Tabs.Screen name="Library" component={LibraryScreen} options={{ tabBarLabel: 'Library' }} />
-			{/* Its results open in the browser, and a TV has none. */}
-			{Platform.isTV ? null : <Tabs.Screen name="Search" component={SearchScreen} options={{ tabBarLabel: 'Search' }} />}
+			{/* Its results open in the browser: not on a TV, which has none, nor on Apple's platforms (dmmPages.ts). */}
+			{!showsSearchTab(DMM_PAGE_LINK) ? null : <Tabs.Screen name="Search" component={SearchScreen} options={{ tabBarLabel: 'Search' }} />}
 			<Tabs.Screen name="Accounts" component={AccountsScreen} options={{ tabBarLabel: 'Accounts' }} />
 			<Tabs.Screen name="Settings" component={SettingsScreen} options={{ tabBarLabel: 'Settings' }} />
 		</Tabs.Navigator>
