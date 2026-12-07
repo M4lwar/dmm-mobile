@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { DMM_PAGE_LINK } from '../dmmPages';
 import { Alert, FlatList, Platform, RefreshControl, ScrollView, Text, TVFocusGuideView, View, type ScrollViewInstance } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -303,7 +304,7 @@ export function HomeScreen() {
 			{!ready ? (
 				<EmptyState title="Unlocking secure accounts…" />
 			) : snapshot.items.length === 0 ? (
-				refreshing ? <EmptyState title="Loading library…" /> : <View><EmptyState title="Nothing in your library yet" detail="Add magnets or .torrent files in Library, or on DMM web. Films and shows show up here as posters, and whatever you start watching waits here to continue." />{openLibrary}</View>
+				refreshing ? <EmptyState title="Loading library…" /> : <View><EmptyState title="Nothing in your library yet" detail={`Add magnets or .torrent files in Library${DMM_PAGE_LINK === 'none' ? '' : ', or on DMM web'}. Films and shows show up here as posters, and whatever you start watching waits here to continue.`} />{openLibrary}</View>
 			) : groups.length === 0 ? (
 				<View><EmptyState title={titles.progress || refreshing ? 'Naming your library…' : 'No films or shows named yet'} detail={titles.error || 'DMM names each release as a film or show; the rest stay in Library.'} />{openLibrary}</View>
 			) : (
