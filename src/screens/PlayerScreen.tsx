@@ -11,7 +11,7 @@ import { copyFacts, filmProbe, playerBadges, probeFor } from '../mediaInfo';
 import { PROVIDER_META, type LibraryFile, type LibraryItem } from '../model';
 import type { RootStackParamList } from '../navigation';
 import { FINISHED, playback, playbackKey } from '../playback';
-import { BUILT_IN, chapterAt, chapterMarks, chapterName, chaptersOf, endsAt, FITS, openFileLink, playersForPlatform, ratioBox, SLEEP_MINUTES, sleepLabel, soundUnplayable, SPEEDS, type Fit, type Sleep } from '../player';
+import { BUILT_IN, chapterAt, chapterMarks, chapterName, chaptersOf, FITS, openFileLink, playerClock, playersForPlatform, ratioBox, SLEEP_MINUTES, sleepLabel, soundUnplayable, SPEEDS, type Fit, type Sleep } from '../player';
 import { episodeCode, findEpisode, logoUrl, mainFile, nextEpisode, pickCopy, qualityOf, showEpisodes, type EpisodeCopy } from '../titles';
 import { pngInk, type Ink } from '../png';
 import { refOf, type ScrobbleAction } from '../trackerSync';
@@ -65,6 +65,21 @@ const logoInk = (imdbId: string): Promise<Ink | null> => {
 	logoInks.set(imdbId, ink);
 	return ink;
 };
+
+function PlayerClock({ position, duration, rate }: { position: number; duration: number; rate: number }) {
+	const [, refresh] = useState(0);
+	const times = playerClock(Date.now(), position, duration, rate);
+	useEffect(() => {
+		const timer = setTimeout(() => refresh((n) => n + 1), times.refreshIn);
+		return () => clearTimeout(timer);
+	});
+	return (
+		<View style={local.clockTimes}>
+			<Text style={local.clockLabel}>Now {times.current}</Text>
+			{times.end ? <Text style={local.clockLabel}>Ends at {times.end}</Text> : null}
+		</View>
+	);
+}
 
 /**
  * The built-in player (libVLC 3 on iPhone, iPad and Apple TV; Media3 on Android, src/video.android.tsx): any
@@ -298,13 +313,6 @@ export function PlayerScreen({ route, navigation }: Props) {
 		return () => clearInterval(timer);
 	}, [countdown, error, paused, save, start]);
 	const toggle = useCallback(() => (paused ? player.current?.play() : player.current?.pause()), [paused]);
-	// Nothing re-renders a paused player: its "Ends at" moves on with the clock.
-	const [, setTick] = useState(0);
-	useEffect(() => {
-		if (!paused) return undefined;
-		const timer = setInterval(() => setTick((n) => n + 1), 15_000);
-		return () => clearInterval(timer);
-	}, [paused]);
 	// The sleep timer pauses, and the screen may sleep again. The player is also told the time (pauseAt): in Android's
 	// picture-in-picture window this timer waits until the app is back in front.
 	useEffect(() => {
@@ -706,7 +714,7 @@ export function PlayerScreen({ route, navigation }: Props) {
 										: null}
 								</View>
 								{/* ponytail: Hermes formats by the locale; Android's own 24-hour switch needs expo-localization's uses24hourClock (a native module: next store build). */}
-								{duration ? <Text style={local.endsAt}>Ends at {new Date(endsAt(Date.now(), shownTime, duration, rate)).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}</Text> : null}
+								<PlayerClock position={shownTime} duration={duration} rate={rate} />
 							</View>
 						) : null}
 						{chapter >= 0 ? <Text numberOfLines={1} style={local.chapter}>{chapterName(chapters, chapter)}</Text> : null}
@@ -855,7 +863,8 @@ const local = StyleSheet.create({
 	badge: { flexDirection: 'row', alignItems: 'flex-start', height: 20, paddingHorizontal: 6, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.35)' },
 	badgeText: { color: '#fff', fontSize: 11.5, lineHeight: 19, fontWeight: '700' },
 	badgeSuffix: { color: '#cfd6e4', fontSize: 7.5, lineHeight: 10, fontWeight: '800', marginLeft: 2, marginTop: 2 },
-	endsAt: { ...SHADOW, color: '#e5e9f2', fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
+	clockTimes: { alignItems: 'flex-end' },
+	clockLabel: { ...SHADOW, color: '#e5e9f2', fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
 	bar: { height: 32, justifyContent: 'center' },
 	barFocus: { borderRadius: 16, paddingHorizontal: 8 },
 	track: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.35)', overflow: 'hidden' },

@@ -7,7 +7,7 @@ vi.mock('expo-intent-launcher', () => ({ startActivityAsync: vi.fn(async () => (
 
 import { Linking } from 'react-native';
 import * as IntentLauncher from 'expo-intent-launcher';
-import { chapterAt, chapterMarks, chapterName, chaptersOf, endsAt, iosPlayerUrl, loadPlayer, openFileLink, PLAYER_SCREEN, playersForPlatform, playsBuiltIn, ratioBox, sleepLabel, soundUnplayable } from './player';
+import { chapterAt, chapterMarks, chapterName, chaptersOf, endsAt, iosPlayerUrl, loadPlayer, openFileLink, playerClock, PLAYER_SCREEN, playersForPlatform, playsBuiltIn, ratioBox, sleepLabel, soundUnplayable } from './player';
 import { _resetSettingsCache } from './settings';
 
 const TB = 'https://store-024.weur.tb-cdn.st/zip/1?token=abc&x=1';
@@ -114,6 +114,17 @@ describe('sound the built-in player cannot decode', () => {
 
 describe('player controls', () => {
 	const NOW = Date.parse('2026-11-13T21:00:00Z');
+
+	it('shows local time without a known duration, and separates it from an end time after midnight', () => {
+		const now = new Date(2026, 10, 13, 23, 59, 50);
+		const localTime = (date: Date) => date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+		for (const duration of [0, Infinity]) {
+			expect(playerClock(now.getTime(), 0, duration, 1)).toEqual({ current: localTime(now), end: null, refreshIn: 10_000 });
+		}
+		// qa/clips/b.mp4 runs for 15 seconds. At normal speed it crosses midnight here.
+		expect(playerClock(now.getTime(), 0, 15_000, 1)).toEqual({ current: localTime(now), end: localTime(new Date(2026, 10, 14, 0, 0)), refreshIn: 10_000 });
+		expect(playerClock(now.getTime(), 0, 15_000, 2)).toEqual({ current: localTime(now), end: localTime(now), refreshIn: 2_500 });
+	});
 
 	it('ends at the time left, sooner when played faster', () => {
 		// 50 s into a 24:53 episode

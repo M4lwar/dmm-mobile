@@ -120,6 +120,20 @@ export async function openFileLink(url: string, fileName: string, player?: strin
 /** When a video ends if it plays on from `time` at `rate` (ms on the device's clock). */
 export const endsAt = (now: number, time: number, duration: number, rate = 1): number => now + Math.max(0, duration - time) / rate;
 
+/** The device clock beside the predicted finish, and when either displayed minute changes. */
+export function playerClock(now: number, position: number, duration: number, rate: number) {
+	const format = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+	const estimate = endsAt(now, position, duration, rate);
+	const end = duration > 0 && Number.isFinite(estimate) ? estimate : null;
+	const untilNextMinute = (timestamp: number) => Math.ceil(60_000 - (timestamp % 60_000));
+	return {
+		current: format.format(now),
+		end: end === null ? null : format.format(end),
+		// During a pause the finish estimate can cross a minute before the wall clock does.
+		refreshIn: Math.min(untilNextMinute(now), untilNextMinute(end ?? now)),
+	};
+}
+
 export const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 /** How the picture fills the screen: libVLC's own framing, or the view itself shaped to a ratio the picture is stretched into. */
