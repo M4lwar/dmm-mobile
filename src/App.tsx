@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppProvider, useApp } from './AppContext';
 import type { MainTabParamList, RootStackParamList } from './navigation';
 import { AccountsScreen } from './screens/AccountsScreen';
-import { BrowseScreen } from './screens/BrowseScreen';
+import { discovery } from './screens/discovery';
 import { CalendarScreen } from './screens/CalendarScreen';
 import { DetailScreen } from './screens/DetailScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -15,8 +15,6 @@ import { PlayerScreen } from './screens/PlayerScreen';
 import { PLAYER_SCREEN } from './player';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { ListScreen, ListsScreen } from './screens/ListsScreen';
-import { SearchScreen } from './screens/SearchScreen';
-import { DMM_PAGE_LINK, showsSearchTab } from './dmmPages';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { useAppTheme } from './theme';
 import { useEffect } from 'react';
@@ -102,7 +100,7 @@ function MainTabs({ navigation }: NativeStackScreenProps<RootStackParamList, 'Ma
 			<Tabs.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'Home' }} />
 			<Tabs.Screen name="Library" component={LibraryScreen} options={{ tabBarLabel: 'Library' }} />
 			{/* Its results open in the browser: not on a TV, which has none, nor on Apple's platforms (dmmPages.ts). */}
-			{!showsSearchTab(DMM_PAGE_LINK) ? null : <Tabs.Screen name="Search" component={SearchScreen} options={{ tabBarLabel: 'Search' }} />}
+			{!discovery?.SearchScreen ? null : <Tabs.Screen name="Search" component={discovery.SearchScreen} options={{ tabBarLabel: 'Search' }} />}
 			<Tabs.Screen name="Accounts" component={AccountsScreen} options={{ tabBarLabel: 'Accounts' }} />
 			<Tabs.Screen name="Settings" component={SettingsScreen} options={{ tabBarLabel: 'Settings' }} />
 		</Tabs.Navigator>
@@ -135,7 +133,7 @@ export function AppNavigation() {
 						<Stack.Screen name="Title" component={TitleScreen} options={{ title: '', headerShown: !Platform.isTV }} />
 						<Stack.Screen name="Lists" component={ListsScreen} options={{ title: 'Lists', headerShown: !Platform.isTV }} />
 						<Stack.Screen name="List" component={ListScreen} options={{ title: '', headerShown: !Platform.isTV }} />
-						<Stack.Screen name="Browse" component={BrowseScreen} options={({ route }) => ({ title: route.params.kind === 'movies' ? 'Movies' : 'Shows', headerShown: !Platform.isTV })} />
+						{discovery ? <Stack.Screen name="Browse" component={discovery.BrowseScreen} options={({ route }) => ({ title: route.params.kind === 'movies' ? 'Movies' : 'Shows', headerShown: !Platform.isTV })} /> : null}
 						<Stack.Screen name="Calendar" component={CalendarScreen} options={{ title: 'Calendar', headerShown: !Platform.isTV }} />
 						<Stack.Screen name="Player" component={PlayerScreen} options={PLAYER_SCREEN} />
 					</>

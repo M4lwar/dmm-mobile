@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import { ActivityIndicator, Alert, Image, Linking, Modal, Platform, Pressable as RNPressable, ScrollView, Text, TVFocusGuideView, View, useWindowDimensions } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useApp } from '../AppContext';
-import { dmmPageUrl } from '../search';
-import { DMM_PAGE_LINK } from '../dmmPages';
+import { discovery } from './discovery';
 import { simklPage } from '../simkl';
-import { DMM_ORIGIN } from '../tvLink';
 import { formatBytes } from '../core';
 import { copyDetails, copyFacts, filmProbe, probeFor, type FileProbe } from '../mediaInfo';
 import type { LibraryFile, LibraryItem } from '../model';
@@ -14,7 +12,7 @@ import type { RootStackParamList } from '../navigation';
 import { playback } from '../playback';
 import { useAppTheme } from '../theme';
 import { mainFile, posterUrls, qualityOf, seasonRange, smallerTmdb, type EpisodeCopy, type TitleInfo } from '../titles';
-import { ActionSheet, EmptyState, FilterButton, Icon, Pressable, QrCode, Screen, styles, TV_SCALE, TvScale, useLayout, useSheetStyles, type SheetAction } from '../ui';
+import { ActionSheet, EmptyState, FilterButton, Icon, Pressable, Screen, styles, TV_SCALE, TvScale, useLayout, useSheetStyles, type SheetAction } from '../ui';
 import { progressOf, resumable, rowRefs, rowsUpTo, seasonRows, watched, watchKey, type HeldEpisode } from '../watched';
 import { useOpenCopy, useWatch } from './hooks';
 
@@ -180,7 +178,7 @@ export function TitleScreen({ route, navigation }: Props) {
 							{held && kind === 'movie' && !Platform.isTV ? <View style={{ marginTop: 8, alignSelf: 'flex-start' }}>{filmButton}</View> : null}
 						</View>
 						{/* A TV's remote cannot scroll a page with nothing to focus: the code sits beside the poster, in view. */}
-						{!held && DMM_PAGE_LINK === 'qr' ? <OnDmm imdbId={imdbId} kind={kind} /> : null}
+						{!held && discovery?.link === 'qr' ? <discovery.OnDmm imdbId={imdbId} kind={kind} /> : null}
 					</View>
 					{info?.description ? <Text style={{ color: theme.text, fontSize: 14.5, lineHeight: 21, marginTop: 14 }}>{info.description}</Text> : null}
 					{/* Simkl's API rules: where its watch history shows, link to the title on Simkl (a TV has no browser). */}
@@ -191,7 +189,7 @@ export function TitleScreen({ route, navigation }: Props) {
 					) : null}
 
 					{!held ? (
-						DMM_PAGE_LINK === 'browser' ? <OnDmm imdbId={imdbId} kind={kind} /> : null
+						discovery?.link === 'browser' ? <discovery.OnDmm imdbId={imdbId} kind={kind} /> : null
 					) : kind === 'movie' ? (
 						<View style={styles.detailSection}>
 							{/* On a TV the watched mark sits above the Open buttons, as a show's does above its episodes: the remote moves
@@ -283,44 +281,6 @@ export function TitleScreen({ route, navigation }: Props) {
 			{menu ? <ActionSheet title={menu.title} actions={menu.actions} onClose={() => setMenu(null)} /> : null}
 			{details ? <CopyDetails {...details} onClose={() => setDetails(null)} /> : null}
 		</Screen>
-	);
-}
-
-/**
- * Where a title the library lacks is found: its DMM page, opened in the browser signed in as the app (Search's handoff).
- * A TV has no browser: a QR code of the plain page for a phone, never with a handoff code, which would sign that phone in
- * with the TV's logins.
- */
-function OnDmm({ imdbId, kind }: { imdbId: string; kind: 'movie' | 'tv' }) {
-	const theme = useAppTheme();
-	const { browserState } = useApp();
-	const [opening, setOpening] = useState(false);
-	const path = `/${kind === 'tv' ? 'show' : 'movie'}/${imdbId}`;
-	const open = async () => {
-		setOpening(true);
-		try {
-			await Linking.openURL(await dmmPageUrl(path, await browserState()));
-		} catch (error) {
-			Alert.alert('Could not open DMM', error instanceof Error ? error.message : String(error));
-		} finally {
-			setOpening(false);
-		}
-	};
-	if (Platform.isTV) {
-		return (
-			<View style={{ width: 200, alignItems: 'center', gap: 6 }}>
-				<QrCode value={`${DMM_ORIGIN}${path}`} size={160} />
-				<Text style={{ color: theme.muted, fontSize: 12.5, textAlign: 'center' }}>Scan to open it on DMM with your phone; what you add there shows up here.</Text>
-			</View>
-		);
-	}
-	return (
-		<View style={[styles.detailSection, { gap: 10 }]}>
-			<Text style={{ color: theme.muted, fontSize: 13.5, lineHeight: 19 }}>Not in your library. Its releases are on DMM: add one there and it shows up here.</Text>
-			<Pressable accessibilityRole="link" accessibilityLabel="Open on DMM" onPress={() => void open()} disabled={opening} style={[styles.primaryButton, { backgroundColor: theme.accent, alignSelf: 'flex-start', opacity: opening ? 0.6 : 1 }]}>
-				<Text style={[styles.primaryButtonText, { color: theme.onAccent }]}>{opening ? 'Opening…' : 'Open on DMM'}</Text>
-			</Pressable>
-		</View>
 	);
 }
 

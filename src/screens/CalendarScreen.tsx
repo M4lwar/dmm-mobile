@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Alert, Linking, Modal, Platform, Pressable as RNPressable, RefreshControl, SectionList, Text, View } from 'react-native';
+import { Alert, Platform, RefreshControl, SectionList, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useApp } from '../AppContext';
 import { byDay, calendar, dayLabel, dayStart, heldCopies, timeLabel, type CalendarEpisode } from '../calendar';
 import type { RootStackParamList } from '../navigation';
-import { dmmPageUrl } from '../search';
-import { DMM_PAGE_LINK } from '../dmmPages';
+import { discovery } from './discovery';
 import { useAppTheme } from '../theme';
 import { episodeCode, pickCopy, type EpisodeCopy, type ShowEpisodes } from '../titles';
-import { DMM_ORIGIN } from '../tvLink';
-import { EmptyState, FilterButton, Icon, Pressable, QrCode, Screen, TvScale, styles, useSheetStyles } from '../ui';
+import { EmptyState, FilterButton, Icon, Pressable, Screen, styles } from '../ui';
 import { watched } from '../watched';
 import { useCalendar, useLibraryTitles, useOpenCopy, useWatch } from './hooks';
 import { TvHeading } from './ListsScreen';
@@ -76,17 +74,17 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<RootStackP
 		setRefreshing(true);
 		void refresh().finally(() => setRefreshing(false));
 	};
-	const onDmm = async (ep: CalendarEpisode) => {
-		const path = `/show/${ep.imdbId}/${ep.season}`;
-		// A TV has no browser: the plain page as a QR code, never with a sign-in code a phone would take the TV's logins from.
-		if (DMM_PAGE_LINK === 'qr') return setQr({ title: `${ep.show} season ${ep.season}`, url: `${DMM_ORIGIN}${path}` });
-		await Linking.openURL(await dmmPageUrl(path, await browserState()));
-	};
 	const press = (ep: CalendarEpisode, state: RowState, key: string) => {
-		if ('upcoming' in state || ('aired' in state && DMM_PAGE_LINK === 'none')) return navigation.navigate('Title', { imdbId: ep.imdbId, kind: 'tv', title: ep.show });
 		if (opening) return;
+		let action: Promise<unknown>;
+		if ('held' in state) {
+			action = openCopy(state.held.item, (files) => files.find((file) => file.id === state.held.file.id));
+		} else if ('aired' in state && discovery) {
+			action = discovery.openSeason(ep, browserState, setQr);
+		} else {
+			return navigation.navigate('Title', { imdbId: ep.imdbId, kind: 'tv', title: ep.show });
+		}
 		setOpening(key);
-		const action = 'held' in state ? openCopy(state.held.item, (files) => files.find((file) => file.id === state.held.file.id)) : onDmm(ep);
 		void action
 			.catch((caught) => Alert.alert('Could not open it', caught instanceof Error ? caught.message : String(caught)))
 			.finally(() => setOpening(''));
@@ -120,8 +118,8 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<RootStackP
 					const seen = watched.watchedAt({ imdbId: ep.imdbId, season: ep.season, episode: ep.episode }) !== undefined;
 					const code = episodeCode(ep.season, ep.episode);
 					const time = timeLabel(ep);
-					const what = 'held' in state ? (seen ? 'Watched' : 'In your library') : 'aired' in state ? (DMM_PAGE_LINK === 'none' ? 'Not in your library' : DMM_PAGE_LINK === 'qr' ? 'Not in your library · QR code for DMM' : 'Not in your library · Open on DMM') : '';
-					const icon = 'held' in state ? 'play-circle' : 'aired' in state && DMM_PAGE_LINK !== 'none' ? (DMM_PAGE_LINK === 'qr' ? 'qrcode' : 'open-in-new') : 'chevron-right';
+					const what = 'held' in state ? (seen ? 'Watched' : 'In your library') : 'aired' in state ? (discovery?.missingEpisode ?? 'Not in your library') : '';
+					const icon = 'held' in state ? 'play-circle' : 'aired' in state && discovery ? (discovery.link === 'qr' ? 'qrcode' : 'open-in-new') : 'chevron-right';
 					return (
 						<Pressable
 							accessibilityRole="button"
@@ -144,29 +142,7 @@ export function CalendarScreen({ navigation }: NativeStackScreenProps<RootStackP
 					);
 				}}
 			/>
-			{qr ? <QrSheet {...qr} onClose={() => setQr(null)} /> : null}
+			{qr && discovery ? <discovery.QrSheet {...qr} onClose={() => setQr(null)} /> : null}
 		</Screen>
-	);
-}
-
-/** A TV's way to a DMM page: a QR code for a phone to open it. */
-function QrSheet({ title, url, onClose }: { title: string; url: string; onClose: () => void }) {
-	const theme = useAppTheme();
-	const sheet = useSheetStyles();
-	return (
-		<Modal visible animationType="fade" transparent onRequestClose={onClose}>
-			<TvScale>
-				<RNPressable focusable={false} style={sheet.backdrop} onPress={onClose}>
-					<View style={[sheet.sheet, { backgroundColor: theme.surface, alignItems: 'center', gap: 12 }]}>
-						<Text style={[styles.modalTitle, { color: theme.text, textAlign: 'center' }]}>{title}</Text>
-						<QrCode value={url} size={220} />
-						<Text style={{ color: theme.muted, fontSize: 13.5, textAlign: 'center' }}>Scan to open it on DMM with your phone; what you add there shows up here.</Text>
-						<Pressable hasTVPreferredFocus accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={[styles.outlineButton, { borderColor: theme.accent, alignSelf: 'stretch', alignItems: 'center' }]}>
-							<Text style={[styles.outlineButtonText, { color: theme.accent }]}>Close</Text>
-						</Pressable>
-					</View>
-				</RNPressable>
-			</TvScale>
-		</Modal>
 	);
 }
