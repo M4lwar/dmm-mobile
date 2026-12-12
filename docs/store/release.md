@@ -1,6 +1,6 @@
 # Releasing to the App Store and Google Play
 
-The store copy and form answers are in `listing.md`; the reviewer sign-in, notes
+The Apple description is in [apple-description.txt](apple-description.txt). Other store copy and form answers are in `listing.md`. The reviewer sign-in, notes
 and test checklist are in `review.md`. Bump `version`, `ios.buildNumber` and
 `android.versionCode` in `app.json` for every upload: the stores refuse a build
 number they have seen.
@@ -215,7 +215,21 @@ account's Search, "Open on DMM" and Calendar links opened DMM's title pages sign
 are added, while the demo key was kept out of the handoff, so review only saw a signed-out page, and the notes said
 the app lists no releases. Build 6 (6044ceb) removes every link to DMM's title pages on iPhone, iPad and Apple TV
 (`src/dmmPages.ts`) and puts the demo library behind a visible "Try the demo library" button; the notes in
-`review.md` say so first. Expo-updates was not the cause (Ben, 2026-12-07).
+`review.md` say so first.
+
+Apple rejected build 6 on both platforms on December 11. The messages did
+not identify a feature. On December 12 we asked for reproduction steps and
+clarification of demo access in both threads. We corrected the descriptions
+and retired the stale screenshots and iPhone preview listed in `listing.md`.
+Neither the reason for the finding nor approval of demo mode is confirmed.
+
+Build 6 hid the Browse buttons but still registered the route. Its production
+export also contained the web search and handoff implementations. The next
+build uses `src/screens/discovery.ios.ts` to exclude them from Apple bundles.
+After exporting each platform, run `node qa/check-store-bundle.mjs dist ios`
+or `node qa/check-store-bundle.mjs dist android` against its export. For Apple
+TV export with `EXPO_TV=1` and use the ios check. This checks the JavaScript
+bundle only. Verify the signed app and the metadata together before submission.
 
 ### If review cites guideline 5.2.3
 

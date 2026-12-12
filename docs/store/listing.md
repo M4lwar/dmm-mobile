@@ -1,11 +1,8 @@
 # Store listings and form answers
 
-One app on both stores: bundle id / package `com.debridmediamanager.library`
-(fixed forever once published). Google Play has 1.2.2 (versionCode 6, Android only) on the closed
-test and 1.3.0 (versionCode 7, Android only) in review there since 2026-11-15; the App Store has 1.2.0 (build 4), sent for review on 2026-11-14 (1.0.0 never
-released). Apple ships iPhone, iPad
-and Apple TV in one App Store record (add the tvOS platform to it); Google Play
-ships phones, tablets and Android TV from one app bundle.
+DMM Mobile uses the same identifier on both stores. Google Play has 1.3.0
+(versionCode 7) in production review. Apple rejected 1.3.0 (build 6) on iOS
+and tvOS on December 11, 2026. Both Apple drafts use the same English copy.
 
 | Field | Value |
 |---|---|
@@ -31,7 +28,15 @@ ships phones, tablets and Android TV from one app bundle.
 **Keywords** (App Store, 100 max):
 `debrid,real-debrid,alldebrid,torbox,premiumize,offcloud,debrid-link,cloud,library,player,tv`
 
-**Description** (both stores):
+**App Store description**
+
+Use [apple-description.txt](apple-description.txt) for both Apple platforms.
+The search field in Library filters stored files. The separate Search tab and
+signed-in links to DMM title pages are absent. The public demo simulates
+transfers. The Apple description also distinguishes phone and tablet features
+from TV controls.
+
+**Google Play description**
 
 ```text
 DMM Mobile puts the cloud library of your debrid service on your phone, tablet and TV.
@@ -74,11 +79,6 @@ Trakt's API use policy asks for its sentence in the store description and in the
 data shows, and its terms (9.6) forbid using its name in a way that confuses who owns
 it: the app has the same line with a link to simkl.com (Settings → Simkl) and "View on
 Simkl" on a title's page while Simkl is connected.
-
-The App Store description leaves out "; on Android phones and tablets it keeps playing in a
-small window (picture in picture)": picture in picture is Android only, and Apple refuses
-metadata that names other platforms (guideline 2.3.10). Apple has no What's new for an
-app's first App Store version.
 
 **What's new** (Google Play, 500 max):
 
@@ -123,9 +123,12 @@ app's first App Store version.
 
 ## Screenshots and previews
 
-Every store gets the same six slides, in the same order and with the same headlines: a big headline over the
-app's real screen in a device frame, on a DMM teal gradient. Phone sets show phone screens, tablet sets tablet
-screens and TV sets TV screens.
+The Apple drafts use a subset of the six original slides below. The iPhone
+and iPad Library and Home images show a retired Search tab. The last slide
+in each Apple set shows the old TV sign-in screen without the demo button.
+The iPhone video also shows the retired tab. Leave those assets out until
+new captures from the shipping version replace them. Check videos as well
+as screenshots against the review build.
 
 1. Your debrid library, ready to watch: a title page
 2. Every film and show you have, as posters: Library
@@ -146,9 +149,9 @@ density 320), a Fire TV Cube, and iPhone 17 Pro Max, iPad Pro 13-inch and Apple 
 
 | Store slot | Size | Files in `docs/store/` |
 |---|---|---|
-| App Store iPhone 6.9" | 1320 × 2868 | `marketing/iphone/` (6) |
-| App Store iPad 13" | 2752 × 2064 | `marketing/ipad/` (6) |
-| App Store Apple TV | 1920 × 1080 | `marketing/appletv/` (6) |
+| App Store iPhone 6.9" | 1320 × 2868 | `marketing/iphone/` (1, 3, 5) |
+| App Store iPad 13" | 2752 × 2064 | `marketing/ipad/` (1, 3, 5) |
+| App Store Apple TV | 1920 × 1080 | `marketing/appletv/` (1–5) |
 | Play phone | 1080 × 1920 | `marketing/android-phone/` (6) |
 | Play 7" and 10" tablet, Amazon Fire tablet | 1920 × 1080 | `marketing/android-tablet/` (6) |
 | Play Android TV, Amazon Fire TV | 1920 × 1080 | `marketing/android-tv/` (6) |
@@ -158,7 +161,7 @@ density 320), a Fire TV Cube, and iPhone 17 Pro Max, iPad Pro 13-inch and Apple 
 | Play TV banner | 1280 × 720 | `screenshots/play-tv-banner.png` |
 
 Previews (H.264 High, 30 fps, silent stereo AAC; kept outside the repo, `video.py` rebuilds them): App Store iPhone
-App Preview 886 × 1920 (21 s), Apple TV App Preview 1920 × 1080 (25 s), and a 1920 × 1080 Fire TV video (27 s) for
+App Preview 886 × 1920 (21 s, retired), Apple TV App Preview 1920 × 1080 (25 s), and a 1920 × 1080 Fire TV video (27 s) for
 Amazon and for Play's YouTube promo video. Play's promo video is https://www.youtube.com/watch?v=k-ZhwzHk4FE, unlisted
 on the Debrid Media Manager YouTube channel; Amazon has the MP4 itself.
 

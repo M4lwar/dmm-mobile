@@ -4,9 +4,8 @@ Reviewers tap **Try the demo library** on the sign-in screen (since build 6; bef
 typed as the API key of any provider, which still works).
 It opens a sample library of Blender Foundation open movies (Creative Commons
 Attribution 3.0) whose files really play, streamed from the Internet Archive. No
-debrid account is involved, it works from any network, and nothing a reviewer does
-reaches a real account: adds and deletes change only the demo library on that
-device, until the app is closed. The demo key never reaches DMM's sync or the
+debrid account is needed. Adds and deletes for the demo provider change only
+the sample library on that device until the app is closed. The demo key never reaches DMM's sync or the
 browser handoff (`src/demo.ts`, tested in `src/demo.test.ts`).
 
 | Demo item | State | What it shows |
@@ -18,41 +17,33 @@ browser handoff (`src/demo.ts`, tested in `src/demo.test.ts`).
 
 ## App Store Connect: App Review Information
 
-- **Sign-in required:** Yes
-- **User name:** `demo`
-- **Password:** `dmmdemo`
-- **Notes** (paste as is, one line per paragraph; under 4,000 characters; sent with 1.3.0 build 6 after the
-  second 5.6 rejection of 2026-12-07; build 5's notes are in Git history):
+Build 6 used the visible demo button and no required username or password.
+On December 12 we asked App Review on each platform whether they need a
+dedicated live account or will approve demo mode under
+[Guideline 2.1(a)](https://developer.apple.com/app-store/review/guidelines/#app-completeness).
+Check the reply before resubmitting. Never paste production credentials into review notes.
+
+### Draft notes for the next Apple submission
+
+Confirm the build number, access method and device results before sending.
 
 ```text
-GUIDELINE 5.6 (rejections of 16 November and 7 December 2026): build 5 behaved differently for your review than for a user. With a real account, the Search tab, a title's "Open on DMM" button and the Calendar opened that title's page on debridmediamanager.com signed in, where the user could add a release to their debrid account. The demo sign-in was kept out of that, so your review only reached a signed-out page, and our notes said the app lists no releases. That was wrong of us. Build 6 removes all of it on iPhone, iPad and Apple TV: there is no Search tab, no "Open on DMM" and no link from the Calendar to debridmediamanager.com, for every account alike. The demo library is now a "Try the demo library" button on the sign-in screen that every user sees, instead of a key typed into a provider's field. With a real account the app shows exactly the screens you see, listing the user's own files. The app does not download code updates on Apple platforms.
+DMM Mobile manages files in existing cloud accounts. It supports Real-Debrid, AllDebrid, TorBox, Premiumize, Offcloud and Debrid-Link. It sells no accounts or content. When you add a magnet, your provider performs the transfer. The app does not run a peer-to-peer client.
 
-DMM Mobile manages the user's own cloud storage at a "debrid" service (Real-Debrid, AllDebrid, TorBox, Premiumize, Offcloud or Debrid-Link): paid cloud download services the user already subscribes to. The app lists the files in that account, plays them in its built-in player or a player app the user picks, adds new downloads to the account and deletes old ones. Nothing is sold in the app.
+We corrected the store descriptions and removed older screenshots and an iPhone preview that showed previous navigation or sign-in screens. The search field in Library filters your files. On iPhone, iPad and Apple TV there is no separate title Search tab, Movies or Shows catalogue, or signed-in handoff to DMM title pages. These rules apply to every account.
 
-What the app does not do:
-- It plays only files that are already in the user's own cloud storage. It hosts no content and has no catalogue of its own.
-- It has no search for content to download and does not link to one. A film or show that is not in the user's storage only shows what it is.
-- It downloads nothing over BitTorrent or any other peer-to-peer network. A link the user adds is handed to their own service, which stores the result in their account.
+Anyone can choose “Try the demo library” on the sign-in screen. It shows four Blender Foundation films. Three stream from the Internet Archive. Cosmos Laundromat shows simulated download progress at 62%. The demo simulates transfers and deletions locally until you close the app. It has no shows, so its Calendar starts empty. It does not sign in to a provider or sync demo credentials.
 
-DEMO SIGN-IN (no debrid account needed)
-On "Sign in", tap "Try the demo library". It opens a sample library of Blender Foundation open movies (CC BY 3.0) streamed from the Internet Archive. Changes to it last until the app is closed.
-
-iPhone and iPad
-1. Open the app and tap "Try the demo library".
-2. Home shows the four open movies under Recently Added. Tap "Tears of Steel" for its page and tap Open: it plays in the app's own player. Its subtitle button lists the film's English, German and Spanish subtitle files. Leave it after half a minute or more: back on Home it waits under Continue Watching.
-3. Under Releases, tap the release to see its files; tap a subtitle file to open it in the browser.
-4. Back in the Library, tap Torrents for the list of releases: the menu (three dots) on a row has its actions; long-press rows to select several.
-5. Tap + to add a magnet link, for example:
+1. Choose “Try the demo library”. On Home, open Tears of Steel and select Open. Choose a subtitle in the player. After 30 seconds, go back to Home to see Continue Watching.
+2. Open Library. Search for Sintel, then clear the filter. Select Torrents to see individual transfers and their actions.
+3. In Library, choose + and enter this example magnet. The demo shows the item as queued and does not send it to a provider.
 magnet:?xt=urn:btih:dd8255ecdc7ca55fb0bbf81323d87062db1f6d1c&dn=Big+Buck+Bunny
-It appears as "queued (demo)".
-6. Settings: choose the video player; links to the privacy policy and support. Trakt and Simkl are optional: they sync what the user watches with their own Trakt or Simkl account, and only after the user connects it.
+4. On Apple TV use the remote to browse, select an item and play it. The sign-in QR code pairs with a phone signed in to DMM. You can also enter a provider key on the TV.
+5. On iPhone and iPad you can also open a magnet or torrent file from another app, share a link, back up or restore a library and enable episode notifications.
 
-Apple TV
-1. Open the app and select "Try the demo library".
-2. Browse Home and the Library with the remote; Select opens an item, and its video plays in the app's own player (play/pause on the remote; Select shows the controls).
-The QR code on the sign-in screen signs a TV in from a phone that is signed in to debridmediamanager.com; it needs a real debrid account, so please use the demo button.
+A connected account loads the provider’s files and supports live transfers, deletion and provider-specific actions such as reinsertion. Logins and settings sync through the DMM server shown in Accounts. You can change that server. Optional Trakt and Simkl connections in Settings provide lists and watch history. Calendar lists episodes from your shows. Selecting an episode outside your library opens its show details inside the app.
 
-Contact: support@debridmediamanager.com
+Contact support@debridmediamanager.com
 ```
 
 ## Google Play Console: App access

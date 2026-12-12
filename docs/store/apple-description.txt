@@ -1,0 +1,20 @@
+DMM Mobile brings the files in your debrid accounts together in one library on iPhone, iPad and Apple TV.
+
+Sign in to Real-Debrid, AllDebrid, TorBox, Premiumize, Offcloud or Debrid-Link to manage your own files. To explore the app first, choose “Try the demo library” on the sign-in screen. The demo plays open movies from the Blender Foundation. In the demo, adds and deletes change only the sample library until you close the app.
+
+• Search your library by name, filter by service, type or status, and sort the results
+• Browse your films and shows by poster, season and episode
+• Play videos in the built-in player or choose another compatible player
+• Resume where you left off, play the next episode, change playback speed or set a sleep timer
+• Compare the available copies of a title and see audio and subtitle tracks when available
+• Add a magnet link to your service and follow the transfer in your account
+• Select multiple items, remove duplicates and reinsert downloads where supported
+• Connect Trakt or Simkl to sync watch history, browse your lists and play titles you have
+• Check the calendar for new episodes of your shows
+
+On iPhone and iPad you can also turn on episode alerts, import torrent files, share links and back up or restore your library. On Apple TV you can pair with a phone using the sign-in QR code and browse with the remote.
+
+You need an existing provider account to manage real files. DMM Mobile sells nothing. The app saves credentials in secure storage on your device and syncs logins and settings through debridmediamanager.com or the DMM server you choose in Accounts.
+
+DMM Mobile uses Trakt but is not endorsed or certified by Trakt.
+DMM Mobile syncs watch history with Simkl (simkl.com) and is not affiliated with Simkl.
